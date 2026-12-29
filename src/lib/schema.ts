@@ -19,15 +19,30 @@ export const SidesSchema = z.object({
 });
 export type Sides = z.infer<typeof SidesSchema>;
 
-export const ProjectCategorySchema = z.enum([
-  'core',
-  'gameplay',
-  'admin',
-  'integration',
-  'server-tool',
-  'library',
-]);
-export type ProjectCategory = z.infer<typeof ProjectCategorySchema>;
+export const KNOWN_CATEGORIES = {
+  adventure: 'Adventure',
+  cursed: 'Cursed',
+  decoration: 'Decoration',
+  economy: 'Economy',
+  equipment: 'Equipment',
+  food: 'Food',
+  'game-mechanics': 'Game Mechanics',
+  library: 'Library',
+  magic: 'Magic',
+  management: 'Management',
+  minigame: 'Minigame',
+  mobs: 'Mobs',
+  optimization: 'Optimization',
+  social: 'Social',
+  storage: 'Storage',
+  technology: 'Technology',
+  transportation: 'Transportation',
+  utility: 'Utility',
+  'world-generation': 'World Generation',
+} as const;
+
+export const CategorySchema = z.string().regex(/^[a-z0-9-]+$/);
+export type Category = z.infer<typeof CategorySchema>;
 
 export const HashesSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/i).optional(),
@@ -138,7 +153,7 @@ export const ReleaseMetaSchema = z.object({
   tag: z.string(),
   publishedAt: z.string(),
   license: z.string().optional(),
-  category: ProjectCategorySchema.optional(),
+  categories: z.array(CategorySchema).default([]),
   sides: SidesSchema.optional(),
   iconUrl: z.string().optional(),
   docsPath: z.string().optional(),
@@ -163,7 +178,7 @@ export const ProjectRecordSchema = z.object({
   repo: z.string(),
   kinds: z.array(ArtifactKindSchema),
   license: z.string().optional(),
-  category: ProjectCategorySchema.optional(),
+  categories: z.array(CategorySchema).default([]),
   sides: SidesSchema.optional(),
   iconUrl: z.string().optional(),
   docsPath: z.string().optional(),

@@ -200,8 +200,13 @@ async function sync(): Promise<void> {
       const rawMeta = await metaRes.json();
       const meta = ReleaseMetaSchema.parse(rawMeta);
 
+      const assetUrls = new Map(release.assets.map((a) => [a.name, a.browser_download_url]));
       const record: ReleaseRecord = {
         ...meta,
+        artifacts: meta.artifacts.map((artifact) => {
+          const authoritativeUrl = assetUrls.get(artifact.filename);
+          return authoritativeUrl ? { ...artifact, url: authoritativeUrl } : artifact;
+        }),
         releaseUrl: release.html_url,
         prerelease: release.prerelease,
       };
@@ -239,7 +244,7 @@ async function sync(): Promise<void> {
         repo: latest.repo,
         kinds,
         license: latest.license,
-        category: latest.category,
+        categories: latest.categories,
         sides: latest.sides,
         iconUrl: latest.iconUrl,
         docsPath: latest.docsPath,
