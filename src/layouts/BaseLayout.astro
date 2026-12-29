@@ -16,6 +16,7 @@ interface Props {
   description?: string;
   active?: 'mods' | 'downloads' | 'scry' | 'guides';
   hideTray?: boolean;
+  noindex?: boolean;
 }
 
 const {
@@ -23,8 +24,10 @@ const {
   description = "Documentation and downloads for Seer's Mod Bundle and Scry.",
   active,
   hideTray = false,
+  noindex = false,
 } = Astro.props;
 const fullTitle = title === "Seer's Mod Bundle" ? title : `${title} · Seer's Mod Bundle`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://mods.seeruk.dev');
 const brandIcon = loadIcon('santa-sack', 'backpack');
 const faviconHref = buildFaviconDataUrl(brandIcon);
 ---
@@ -36,6 +39,17 @@ const faviconHref = buildFaviconDataUrl(brandIcon);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#b86135" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content="Seer's Mod Bundle" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href={faviconHref} />
     <script is:inline>
       (() => {
