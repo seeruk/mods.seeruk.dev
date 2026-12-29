@@ -7,28 +7,27 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <header class="page-head">
       <h1>Guides</h1>
       <p>
-        Dedicated reading guides for installing, verifying, and hosting. Full prose guides are
-        coming in Pass 2.
+        Walkthroughs for installing Fabric mods, verifying downloads, and hosting Scry.
       </p>
     </header>
 
     <div class="guide-grid">
-      <article class="card guide-card">
-        <span class="badge badge-accent">Coming in Pass 2</span>
-        <h2>Getting Started</h2>
+      <a href="/guides/getting-started/" class="card guide-card guide-link">
+        <span class="badge badge-success">Basics</span>
+        <h2>Getting Started →</h2>
         <p>Installing Fabric Loader, picking compatible versions, and adding mods to a server or client.</p>
-      </article>
+      </a>
 
-      <article class="card guide-card">
-        <span class="badge badge-accent">Coming in Pass 2</span>
-        <h2>Verifying Downloads</h2>
+      <a href="/guides/verifying-downloads/" class="card guide-card guide-link">
+        <span class="badge badge-info">Security</span>
+        <h2>Verifying Downloads →</h2>
         <p>Checking SHA-256 checksums and GitHub Actions build attestations with <code>gh attestation verify</code>.</p>
-      </article>
+      </a>
 
-      <a href="/scry/service/" class="card guide-card guide-link">
-        <span class="badge">Live now</span>
-        <h2>Scry Service &amp; Docker →</h2>
-        <p>Grab the <code>scryd</code> binary or container image and inspect connector format compatibility.</p>
+      <a href="/guides/scry-hosting/" class="card guide-card guide-link">
+        <span class="badge badge-accent">Hosting</span>
+        <h2>Hosting Scry →</h2>
+        <p>Run <code>scryd</code> via Docker or native binary, configure HTTPS, and control what visitors see.</p>
       </a>
     </div>
   </div>

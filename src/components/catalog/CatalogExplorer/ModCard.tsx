@@ -26,7 +26,7 @@ export function ModCard({
   return (
     <article className={`${styles.card} ${isSelected ? styles.cardSelected : ''}`}>
       <div className={styles.cardTop}>
-        <a href={href} className={styles.iconLink} aria-label={project.name}>
+        <div className={styles.iconLink} aria-hidden="true">
           {project.iconUrl ? (
             <img
               src={project.iconUrl}
@@ -39,7 +39,7 @@ export function ModCard({
           ) : (
             <span className={styles.iconFallback}>{project.name[0]}</span>
           )}
-        </a>
+        </div>
         <div className={styles.cardTitleWrap}>
           <div className={styles.titleRow}>
             <a href={href} className={styles.cardTitle}>

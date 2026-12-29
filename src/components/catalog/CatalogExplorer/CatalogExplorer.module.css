@@ -27,11 +27,17 @@
   color: var(--text-subtle);
 }
 
+.searchBox:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .searchBox:focus-within {
   border-color: var(--accent);
 }
 
-.searchBox input {
+.searchBox input,
+.searchBox input:focus-visible {
   width: 100%;
   border: none;
   background: transparent;
@@ -115,6 +121,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -127,6 +134,12 @@
 
 .card:hover {
   border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.card:has(.cardTitle:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .cardSelected {
@@ -183,8 +196,19 @@
   color: var(--text);
 }
 
+.cardTitle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.cardTitle:focus-visible {
+  outline: none;
+}
+
 .cardTitle:hover {
-  color: var(--accent);
   text-decoration: none;
 }
 
@@ -206,6 +230,8 @@
 }
 
 .cardActions {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
 }
 
@@ -217,6 +243,8 @@
 }
 
 .catPill {
+  position: relative;
+  z-index: 1;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-subtle);

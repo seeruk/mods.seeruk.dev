@@ -68,6 +68,15 @@ select {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -249,6 +258,8 @@ select {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
 }
 
 .prose th,
@@ -256,6 +267,7 @@ select {
   text-align: left;
   padding: 0.55rem 0.7rem;
   border-bottom: 1px solid var(--border);
+  vertical-align: top;
 }
 
 .prose th {
@@ -264,6 +276,212 @@ select {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Collapsible reference sections (admin/config/API) inside mod overviews */
+.prose details.doc-section {
+  margin: 0.85rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.prose details.doc-section > summary {
+  padding: 0.72rem 1rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  transition: background 120ms ease;
+}
+
+.prose details.doc-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose details.doc-section > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform 140ms ease;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.prose details.doc-section[open] > summary::after {
+  transform: rotate(-135deg);
+  margin-top: 3px;
+}
+
+.prose details.doc-section > summary:hover {
+  background: var(--bg-hover);
+}
+
+.prose details.doc-section > summary:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+
+.prose details.doc-section[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.prose details.doc-section > :not(summary) {
+  margin-inline: 1rem;
+}
+
+.prose details.doc-section > :nth-child(2) {
+  margin-top: 0.9rem;
+}
+
+.prose details.doc-section > :last-child {
+  margin-bottom: 0.9rem;
+}
+
+.prose details.doc-section > table {
+  width: calc(100% - 2rem);
+}
+
+.prose details.doc-section > h3 {
+  margin-top: 1.35rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.98rem;
+}
+
+.prose details.doc-section > h4 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.45rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.prose details.doc-section > h3 + h4 {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Copyable code block wrapper (enhanced via BaseLayout script) */
+.prose .code-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.8em 0;
+  padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.prose details.doc-section > .code-block {
+  margin-inline: 1rem;
+  background: var(--bg-surface);
+}
+
+.prose .code-block pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.35rem 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+/* Shiki dual-theme colours using site surface background */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-dark);
+  background-color: transparent !important;
+}
+
+:root[data-theme='light'] .astro-code,
+:root[data-theme='light'] .astro-code span {
+  color: var(--shiki-light);
+}
+
+.prose .code-copy-btn {
+  flex-shrink: 0;
+  padding: 0.32rem 0.62rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.prose .code-copy-btn:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+  border-color: var(--text-subtle);
+}
+
+.prose .code-copy-btn.is-copied {
+  color: var(--success);
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+
+/* Clean stacked reference entries (avoids cramped wide tables) */
+.prose ul.ref-list {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.prose ul.ref-list > li {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.prose ul.ref-list > li:last-child {
+  border-bottom: none;
+}
+
+.prose ul.ref-list > li p {
+  margin: 0;
+}
+
+.prose ul.ref-list > li .ref-meta {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+}
+
+.prose ul.ref-list > li .ref-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
 }
 
 .sr-only {

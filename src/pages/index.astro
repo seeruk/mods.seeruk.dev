@@ -361,6 +361,12 @@ const recentReleases = manifest.projects
     border-bottom: none;
   }
 
+  .release-row:focus-visible {
+    outline-offset: -2px;
+    position: relative;
+    z-index: 1;
+  }
+
   .release-row:hover {
     background: var(--bg-hover);
     text-decoration: none;

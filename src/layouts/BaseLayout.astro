@@ -196,6 +196,38 @@ const faviconHref = buildFaviconDataUrl(brandIcon);
           }
         });
       }
+
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', 'Copy code snippet');
+        copyBtn.addEventListener('click', async () => {
+          const text = pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = 'Copied';
+            copyBtn.classList.add('is-copied');
+            window.setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+              copyBtn.classList.remove('is-copied');
+            }, 1800);
+          } catch {
+            copyBtn.textContent = 'Failed';
+            window.setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+            }, 1800);
+          }
+        });
+        wrapper.appendChild(copyBtn);
+      });
     </script>
   </body>
 </html>
@@ -260,6 +292,11 @@ const faviconHref = buildFaviconDataUrl(brandIcon);
     text-decoration: none;
     white-space: nowrap;
     transition: color 120ms ease, background 120ms ease;
+  }
+
+  .nav-link:focus-visible,
+  .mobile-nav-link:focus-visible {
+    outline-offset: -2px;
   }
 
   .nav-link:hover {

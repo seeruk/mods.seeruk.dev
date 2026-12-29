@@ -29,6 +29,7 @@ export function Dropdown({
   const [activeIndex, setActiveIndex] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
   const listboxId = useId();
 
   const selectedIndex = Math.max(
@@ -68,6 +69,39 @@ export function Dropdown({
     buttonRef.current?.focus();
   }
 
+  function focusOption(idx: number) {
+    const clamped = (idx + options.length) % options.length;
+    setActiveIndex(clamped);
+    optionRefs.current[clamped]?.focus();
+  }
+
+  function onWrapBlur(event: React.FocusEvent<HTMLDivElement>) {
+    if (!open) return;
+    if (wrapRef.current && !wrapRef.current.contains(event.relatedTarget as Node | null)) {
+      setOpen(false);
+    }
+  }
+
+  function onOptionKeyDown(event: React.KeyboardEvent<HTMLLIElement>, idx: number) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusOption(idx + (event.key === 'ArrowDown' ? 1 : -1));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusOption(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusOption(options.length - 1);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      selectIndex(idx);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      buttonRef.current?.focus();
+    }
+  }
+
   function onTriggerKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -76,7 +110,7 @@ export function Dropdown({
         return;
       }
       const delta = event.key === 'ArrowDown' ? 1 : -1;
-      setActiveIndex((prev) => (prev + delta + options.length) % options.length);
+      focusOption(activeIndex + delta);
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (open) {
@@ -86,10 +120,10 @@ export function Dropdown({
       }
     } else if (event.key === 'Home' && open) {
       event.preventDefault();
-      setActiveIndex(0);
+      focusOption(0);
     } else if (event.key === 'End' && open) {
       event.preventDefault();
-      setActiveIndex(options.length - 1);
+      focusOption(options.length - 1);
     }
   }
 
@@ -97,6 +131,7 @@ export function Dropdown({
     <div
       ref={wrapRef}
       className={`${styles.wrap} ${fullWidth ? styles.fullWidth : ''}`}
+      onBlur={onWrapBlur}
     >
       <button
         ref={buttonRef}
@@ -139,10 +174,16 @@ export function Dropdown({
             return (
               <li
                 key={opt.value}
+                ref={(el) => {
+                  optionRefs.current[idx] = el;
+                }}
                 role="option"
+                tabIndex={0}
                 aria-selected={isSelected}
                 className={`${styles.option} ${isSelected ? styles.optionSelected : ''} ${isActive ? styles.optionActive : ''}`}
                 onMouseEnter={() => setActiveIndex(idx)}
+                onFocus={() => setActiveIndex(idx)}
+                onKeyDown={(e) => onOptionKeyDown(e, idx)}
                 onClick={() => selectIndex(idx)}
               >
                 <span>{opt.label}</span>
