@@ -1,0 +1,36 @@
+{
+  "name": "mods.seeruk.dev",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": "^26"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-releases.ts",
+    "prebuild": "node scripts/sync-releases.ts",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "preview:worker": "wrangler dev",
+    "check": "astro check && tsc --noEmit",
+    "check:deploy": "wrangler deploy --dry-run",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261217.1": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+data/releases.generated.json
+public/data/releases.json
