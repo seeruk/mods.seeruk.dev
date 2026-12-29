@@ -1,0 +1,426 @@
+---
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SelectionTray } from '../components/shell/SelectionTray';
+import { HeaderNavBadge } from '../components/shell/HeaderNavBadge';
+import { buildFaviconDataUrl, loadIcon } from '../lib/icons.ts';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'mods' | 'downloads' | 'scry' | 'guides';
+  hideTray?: boolean;
+}
+
+const {
+  title,
+  description = "Documentation and downloads for Seer's Mod Bundle and Scry.",
+  active,
+  hideTray = false,
+} = Astro.props;
+const fullTitle = title === "Seer's Mod Bundle" ? title : `${title} · Seer's Mod Bundle`;
+const brandIcon = loadIcon('santa-sack', 'backpack');
+const faviconHref = buildFaviconDataUrl(brandIcon);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('mods-theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.dataset.theme = stored;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <svg
+            class="brand-mark"
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            aria-hidden="true"
+          >
+            <rect width="24" height="24" rx="5" fill="#b86135" />
+            <g
+              transform="translate(3.5 3.5) scale(0.7083)"
+              fill="#ffffff"
+              shape-rendering="crispEdges"
+              set:html={brandIcon}
+            />
+          </svg>
+          <span>Seer's Mod Bundle</span>
+        </a>
+
+        <nav class="nav" aria-label="Main">
+          <a href="/mods/" class:list={['nav-link', { 'is-active': active === 'mods' }]}>Mods</a>
+          <a href="/downloads/" class:list={['nav-link', { 'is-active': active === 'downloads' }]}>
+            <span>Downloads</span>
+            <HeaderNavBadge client:load />
+          </a>
+          <a href="/guides/" class:list={['nav-link', { 'is-active': active === 'guides' }]}>Guides</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href="https://github.com/seeruk/bundle"
+            class="icon-btn"
+            aria-label="GitHub"
+            title="GitHub (seeruk/bundle)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z" />
+            </svg>
+          </a>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="icon-btn"
+            aria-label="Toggle colour theme"
+            title="Toggle light / dark theme"
+          >
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="icon-btn mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="/mods/" class:list={['mobile-nav-link', { 'is-active': active === 'mods' }]}>Mods</a>
+          <a href="/downloads/" class:list={['mobile-nav-link', { 'is-active': active === 'downloads' }]}>
+            <span>Downloads</span>
+            <HeaderNavBadge client:load />
+          </a>
+          <a href="/guides/" class:list={['mobile-nav-link', { 'is-active': active === 'guides' }]}>Guides</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>
+          Built from GitHub Releases · <a href="/data/releases.json">releases.json</a>
+        </span>
+        <span class="footer-links">
+          <a href="https://github.com/seeruk/bundle">bundle</a>
+          <a href="https://github.com/seeruk/scry">scry</a>
+          <a href="/guides/">Guides</a>
+        </span>
+      </div>
+    </footer>
+
+    {!hideTray && <SelectionTray client:load />}
+
+    <script is:inline>
+      const btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('mods-theme', next);
+        });
+      }
+
+      const menuBtn = document.getElementById('mobile-menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (menuBtn && mobileNav) {
+        const setOpen = (open) => {
+          mobileNav.hidden = !open;
+          menuBtn.setAttribute('aria-expanded', String(open));
+          menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        };
+        menuBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          setOpen(mobileNav.hidden);
+        });
+        mobileNav.addEventListener('click', (event) => {
+          if (event.target instanceof Element && event.target.closest('a')) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('click', (event) => {
+          if (
+            !mobileNav.hidden &&
+            event.target instanceof Node &&
+            !mobileNav.contains(event.target) &&
+            !menuBtn.contains(event.target)
+          ) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !mobileNav.hidden) {
+            setOpen(false);
+            menuBtn.focus();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-height);
+    background: var(--bg-header);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand:hover {
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 120ms ease, background 120ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background: var(--bg-hover);
+    text-decoration: none;
+  }
+
+  .nav-link.is-active {
+    color: var(--text);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+  }
+
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+  }
+
+  .icon-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+
+  .icon-moon {
+    display: none;
+  }
+
+  :root[data-theme='light'] .icon-sun {
+    display: none;
+  }
+
+  :root[data-theme='light'] .icon-moon {
+    display: block;
+  }
+
+  .site-main {
+    flex: 1;
+    padding-bottom: 5.5rem;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: var(--space-6) 0;
+    color: var(--text-subtle);
+    font-size: 0.82rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .footer-inner a {
+    color: var(--text-muted);
+  }
+
+  .footer-inner a:hover {
+    color: var(--text);
+  }
+
+  .mobile-menu-btn,
+  .mobile-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn .icon-close {
+    display: none;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .icon-menu {
+    display: none;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .icon-close {
+    display: block;
+  }
+
+  .mobile-nav {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobile-nav-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-4);
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 120ms ease, background 120ms ease;
+  }
+
+  .mobile-nav-link:hover {
+    color: var(--text);
+    background: var(--bg-hover);
+    text-decoration: none;
+  }
+
+  .mobile-nav-link.is-active {
+    color: var(--text);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .header-inner {
+      gap: var(--space-3);
+    }
+
+    .nav {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: inline-grid;
+    }
+
+    .mobile-nav:not([hidden]) {
+      display: block;
+    }
+  }
+</style>

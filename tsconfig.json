@@ -4,6 +4,8 @@
   "exclude": ["dist", "node_modules"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "noEmit": true
   }
 }

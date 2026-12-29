@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CatalogExplorer } from '../../components/catalog/CatalogExplorer/CatalogExplorer';
+import { loadManifest } from '../../lib/manifest.ts';
+
+const manifest = loadManifest();
+---
+
+<BaseLayout
+  title="Mods"
+  description="Browse all of Seer's Fabric mods and Scry, filter by category or side, and add them to the Download Builder."
+  active="mods"
+>
+  <div class="container mods-page">
+    <header class="page-head">
+      <div>
+        <h1>Mods</h1>
+        <p>Explore the available mods, their features and compatibility.</p>
+      </div>
+      <a href="/downloads/" class="btn btn-primary">Download Builder →</a>
+    </header>
+
+    <CatalogExplorer client:load manifest={manifest} />
+  </div>
+</BaseLayout>
+
+<style>
+  .mods-page {
+    padding-top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-head h1 {
+    margin: 0;
+    font-size: 1.85rem;
+    letter-spacing: -0.025em;
+  }
+
+  .page-head p {
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import { loadManifest } from '../../../lib/manifest.ts';
+import type { ProjectRecord } from '../../../lib/schema.ts';
+
+export function getStaticPaths() {
+  const manifest = loadManifest();
+  return manifest.projects
+    .filter((p) => p.id !== 'scry' && p.id !== 'scry-api')
+    .map((project) => ({
+      params: { id: project.id },
+      props: { project },
+    }));
+}
+
+interface Props {
+  project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+const latest = project.releases[0];
+---
+
+<ProjectLayout project={project} tab="overview">
+  <article class="card prose overview-card">
+    <p>{project.summary}</p>
+    <div class="callout">
+      Full player-focused documentation for <strong>{project.name}</strong> is coming in Pass 2. In
+      the meantime, see the{' '}
+      <a href={`https://github.com/${project.repo}/blob/main/${project.id}/README.md`} target="_blank" rel="noreferrer">
+        README on GitHub ↗
+      </a>
+      , or grab the latest JAR from the <a href={`/mods/${project.id}/versions/`}>Versions tab</a>.
+    </div>
+    {latest?.changelog && (
+      <>
+        <h2>Latest release ({latest.version})</h2>
+        <p class="notes-pre">{latest.changelog}</p>
+      </>
+    )}
+  </article>
+</ProjectLayout>
+
+<style>
+  .overview-card {
+    padding: var(--space-5);
+  }
+
+  .callout {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .notes-pre {
+    white-space: pre-wrap;
+    color: var(--text-muted);
+  }
+</style>

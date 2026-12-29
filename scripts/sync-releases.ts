@@ -246,6 +246,7 @@ async function sync(): Promise<void> {
         license: latest.license,
         categories: latest.categories,
         sides: latest.sides,
+        icon: latest.icon,
         iconUrl: latest.iconUrl,
         docsPath: latest.docsPath,
         latestVersion: latest.version,

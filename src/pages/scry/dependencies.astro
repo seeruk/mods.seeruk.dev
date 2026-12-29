@@ -1,0 +1,14 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import DependenciesView from '../../components/project/DependenciesView.astro';
+import { loadManifest } from '../../lib/manifest.ts';
+
+const manifest = loadManifest();
+const scry = manifest.projects.find((p) => p.id === 'scry');
+---
+
+{scry ? (
+  <ProjectLayout project={scry} tab="dependencies">
+    <DependenciesView project={scry} />
+  </ProjectLayout>
+) : null}

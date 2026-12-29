@@ -1,0 +1,69 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { ServiceCard } from '../../components/project/ServiceCard/ServiceCard';
+import { loadManifest } from '../../lib/manifest.ts';
+
+const manifest = loadManifest();
+const scry = manifest.projects.find((p) => p.id === 'scry');
+const latest = scry?.releases[0];
+---
+
+{scry && latest ? (
+  <ProjectLayout project={scry} tab="overview">
+    <div class="scry-overview">
+      <article class="card prose overview-card">
+        <p>
+          Scry builds live web maps of your Minecraft server drawn directly in the browser to look
+          like the game. It consists of two pieces:
+        </p>
+        <ul>
+          <li>
+            <strong>Connector mod (<code>scry-fabric</code>):</strong> runs on your Minecraft server
+            and sends only visible blocks, players, named banners, and mod layers to the service.
+          </li>
+          <li>
+            <strong>Service daemon (<code>scryd</code>):</strong> stores tiles and serves the web
+            map, available as a container image or native binary for Linux, macOS, and Windows.
+          </li>
+        </ul>
+        <div class="callout">
+          The full player/admin hosting guide will live here in Pass 2. In the meantime, see{' '}
+          <a href="https://github.com/seeruk/scry/blob/main/docs/hosting.md" target="_blank" rel="noreferrer">
+            docs/hosting.md on GitHub ↗
+          </a>
+          .
+        </div>
+      </article>
+
+      <ServiceCard
+        client:load
+        release={latest}
+        title={`Scry Service (scryd) ${latest.version}`}
+        subtitle="Run alongside the connector mod to store and serve your live maps."
+        formatsLabel="Connector formats"
+        compact
+      />
+    </div>
+  </ProjectLayout>
+) : null}
+
+<style>
+  .scry-overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .overview-card {
+    padding: var(--space-5);
+  }
+
+  .callout {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+</style>

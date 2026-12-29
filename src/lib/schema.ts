@@ -139,6 +139,13 @@ export const DependencySchema = z.discriminatedUnion('source', [
 ]);
 export type Dependency = z.infer<typeof DependencySchema>;
 
+export const IconSpecSchema = z.object({
+  symbol: z.string(),
+  colour: z.string(),
+  symbolColour: z.string().optional(),
+});
+export type IconSpec = z.infer<typeof IconSpecSchema>;
+
 /**
  * Contract emitted as `release-meta.json` on each GitHub Release by `bundle` and `scry`.
  * Releases without this asset are ignored by `scripts/sync-releases.ts`.
@@ -155,6 +162,7 @@ export const ReleaseMetaSchema = z.object({
   license: z.string().optional(),
   categories: z.array(CategorySchema).default([]),
   sides: SidesSchema.optional(),
+  icon: IconSpecSchema.optional(),
   iconUrl: z.string().optional(),
   docsPath: z.string().optional(),
   // Optional Scry-style wire/storage format compatibility versions (e.g. maps, chunks, asset_pack...)
@@ -180,6 +188,7 @@ export const ProjectRecordSchema = z.object({
   license: z.string().optional(),
   categories: z.array(CategorySchema).default([]),
   sides: SidesSchema.optional(),
+  icon: IconSpecSchema.optional(),
   iconUrl: z.string().optional(),
   docsPath: z.string().optional(),
   latestVersion: z.string().optional(),

@@ -1,0 +1,253 @@
+---
+import { CopyButton } from '../ui/CopyButton';
+import { formatBytes, formatDate } from '../../lib/format.ts';
+import { renderMarkdown } from '../../lib/markdown.ts';
+import type { ProjectRecord } from '../../lib/schema.ts';
+
+interface Props {
+  project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+---
+
+<div class="versions">
+  {project.releases.map((release) => {
+    const html = renderMarkdown(release.changelog);
+    return (
+      <article class="card release-card">
+        <header class="release-head">
+          <div>
+            <div class="release-title-row">
+              <h2>{release.version}</h2>
+              <span class="badge">{release.tag}</span>
+              {release.prerelease && <span class="badge badge-warn">Prerelease</span>}
+            </div>
+            <p class="release-date">Published {formatDate(release.publishedAt)}</p>
+          </div>
+          <a href={release.releaseUrl} class="btn btn-sm" target="_blank" rel="noreferrer">
+            GitHub Release ↗
+          </a>
+        </header>
+
+        {html && <div class="prose release-notes" set:html={html} />}
+
+        <div class="artifacts">
+          {release.artifacts.map((artifact) => (
+            <div class="artifact-row">
+              <div class="artifact-main">
+                <div class="artifact-title">
+                  <span class="badge">{artifact.kind}</span>
+                  <code>{artifact.filename}</code>
+                </div>
+                <div class="artifact-meta">
+                  {artifact.mcVersions && <span>MC {artifact.mcVersions.join(', ')}</span>}
+                  {artifact.loaders && <span>{artifact.loaders.join(', ')}</span>}
+                  {artifact.platform && (
+                    <span>
+                      {artifact.platform.os}/{artifact.platform.arch}
+                    </span>
+                  )}
+                  {artifact.sizeBytes && <span>{formatBytes(artifact.sizeBytes)}</span>}
+                  {artifact.license && <span>{artifact.license}</span>}
+                </div>
+              </div>
+              <div class="artifact-actions">
+                {artifact.kind === 'container-image' ? (
+                  <CopyButton
+                    client:load
+                    text={`docker pull ${artifact.filename}`}
+                    label="Copy pull"
+                  />
+                ) : (
+                  <a href={artifact.url} class="btn btn-sm btn-primary">
+                    Download
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {release.artifacts[0]?.attestation && (
+          <details class="verify">
+            <summary>Verify checksums &amp; build attestation</summary>
+            <div class="verify-body">
+              {release.artifacts.map((artifact) => (
+                <div class="verify-item">
+                  {artifact.hashes.sha256 && (
+                    <div class="verify-line">
+                      <code>
+                        sha256 ({artifact.filename}): {artifact.hashes.sha256}
+                      </code>
+                      <CopyButton client:load text={artifact.hashes.sha256} label="Copy" />
+                    </div>
+                  )}
+                  {artifact.attestation && (
+                    <div class="verify-line">
+                      <code>{artifact.attestation.verifyCommand}</code>
+                      <CopyButton client:load text={artifact.attestation.verifyCommand} label="Copy" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  .versions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .release-card {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .release-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .release-title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .release-title-row h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-family: var(--font-mono);
+  }
+
+  .release-date {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+  }
+
+  .release-notes {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .artifacts {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .artifact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .artifact-row:last-child {
+    border-bottom: none;
+  }
+
+  .artifact-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .artifact-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .artifact-title code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.83rem;
+    overflow-wrap: anywhere;
+  }
+
+  .artifact-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .verify {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+  }
+
+  .verify summary {
+    padding: 0.55rem 0.85rem;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .verify-body {
+    border-top: 1px solid var(--border);
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .verify-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .verify-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .verify-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .verify-line code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

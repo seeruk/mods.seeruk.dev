@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Guides" active="guides">
+  <div class="container guides-page">
+    <header class="page-head">
+      <h1>Guides</h1>
+      <p>
+        Dedicated reading guides for installing, verifying, and hosting. Full prose guides are
+        coming in Pass 2.
+      </p>
+    </header>
+
+    <div class="guide-grid">
+      <article class="card guide-card">
+        <span class="badge badge-accent">Coming in Pass 2</span>
+        <h2>Getting Started</h2>
+        <p>Installing Fabric Loader, picking compatible versions, and adding mods to a server or client.</p>
+      </article>
+
+      <article class="card guide-card">
+        <span class="badge badge-accent">Coming in Pass 2</span>
+        <h2>Verifying Downloads</h2>
+        <p>Checking SHA-256 checksums and GitHub Actions build attestations with <code>gh attestation verify</code>.</p>
+      </article>
+
+      <a href="/scry/service/" class="card guide-card guide-link">
+        <span class="badge">Live now</span>
+        <h2>Scry Service &amp; Docker →</h2>
+        <p>Grab the <code>scryd</code> binary or container image and inspect connector format compatibility.</p>
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .guides-page {
+    padding-top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .page-head h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    letter-spacing: -0.025em;
+  }
+
+  .page-head p {
+    margin: 0.4rem 0 0;
+    color: var(--text-muted);
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .guide-card {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  .guide-card h2 {
+    margin: 0.2rem 0 0;
+    font-size: 1.05rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .guide-link {
+    color: inherit;
+    transition: border-color 120ms ease;
+  }
+
+  .guide-link:hover {
+    text-decoration: none;
+    border-color: var(--accent-border);
+  }
+
+  @media (max-width: 820px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

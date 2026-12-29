@@ -1,0 +1,197 @@
+---
+import { groupDependencies } from '../../lib/deps.ts';
+import { projectPath } from '../../lib/format.ts';
+import { loadManifest } from '../../lib/manifest.ts';
+import { formatRange } from '../../lib/semver.ts';
+import type { Dependency, ProjectRecord } from '../../lib/schema.ts';
+
+interface Props {
+  project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+const manifest = loadManifest();
+const latest = project.releases[0];
+const projectById = new Map(manifest.projects.map((p) => [p.id, p]));
+const grouped = groupDependencies(latest?.dependencies ?? []);
+
+const sections: Array<{ key: string; title: string; note: string; items: Dependency[] }> = [
+  {
+    key: 'required',
+    title: 'Required',
+    note: 'Must be installed alongside this mod.',
+    items: grouped.required,
+  },
+  {
+    key: 'optional',
+    title: 'Optional integrations',
+    note: 'Adds extra features when installed together.',
+    items: grouped.optional,
+  },
+  {
+    key: 'embedded',
+    title: 'Embedded (Jar-in-Jar)',
+    note: 'Already bundled inside the JAR, no separate download is needed.',
+    items: grouped.embedded,
+  },
+  {
+    key: 'breaks',
+    title: 'Incompatibility rules (breaks)',
+    note: 'Version ranges Fabric Loader refuses to load alongside this release.',
+    items: grouped.breaks,
+  },
+].filter((s) => s.items.length > 0);
+---
+
+<div class="deps">
+  {sections.length === 0 ? (
+    <div class="card empty">This mod has no external or internal dependencies.</div>
+  ) : (
+    sections.map((section) => (
+      <section class="card section">
+        <header>
+          <h2>{section.title}</h2>
+          <p>{section.note}</p>
+        </header>
+        <ul class="list">
+          {section.items.map((dep) => {
+            if (dep.source === 'internal') {
+              const target = projectById.get(dep.id);
+              return (
+                <li>
+                  <div class="item-info">
+                    {target ? (
+                      <a href={projectPath(target)} class="item-name">
+                        {target.name}
+                      </a>
+                    ) : (
+                      <span class="item-name">{dep.id}</span>
+                    )}
+                    <span class="item-sub">
+                      Internal · range <code>{formatRange(dep.versionRange)}</code>
+                    </span>
+                  </div>
+                  {target && section.key === 'required' && (
+                    <a href={projectPath(target)} class="btn btn-sm">
+                      View
+                    </a>
+                  )}
+                </li>
+              );
+            }
+
+            if (dep.source === 'modrinth') {
+              return (
+                <li>
+                  <div class="item-info">
+                    <a
+                      href={dep.resolved?.pageUrl ?? `https://modrinth.com/mod/${dep.slug}`}
+                      class="item-name"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {dep.name ?? dep.slug}
+                    </a>
+                    <span class="item-sub">
+                      Modrinth · range <code>{formatRange(dep.versionRange)}</code>
+                      {dep.resolved && ` · resolved ${dep.resolved.versionNumber}`}
+                    </span>
+                  </div>
+                  {dep.resolved && section.key === 'required' && (
+                    <a href={dep.resolved.url} class="btn btn-sm btn-primary">
+                      Download JAR
+                    </a>
+                  )}
+                </li>
+              );
+            }
+
+            return (
+              <li>
+                <div class="item-info">
+                  <code class="item-name">{dep.coordinates}</code>
+                  <span class="item-sub">
+                    Maven library · range <code>{formatRange(dep.versionRange)}</code>
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  )}
+</div>
+
+<style>
+  .deps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .section {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .section h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .section p {
+    margin: 0.2rem 0 0;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  .list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .list li:last-child {
+    border-bottom: none;
+  }
+
+  .item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .item-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .item-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .empty {
+    padding: var(--space-5);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+</style>

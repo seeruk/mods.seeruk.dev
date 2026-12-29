@@ -1,0 +1,212 @@
+<div class="chunk-bg" aria-hidden="true">
+  <canvas id="chunk-grid-canvas"></canvas>
+</div>
+
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('chunk-grid-canvas');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Strictly square Minecraft-style chunk cells
+    const CELL = 26;
+    const GAP = 2;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width = 0;
+    let height = 0;
+    let cols = 0;
+    let rows = 0;
+    let centerCol = 0;
+    let centerRow = 0;
+    let raf = 0;
+    let lastTick = 0;
+    let elapsed = 0;
+
+    // Subtle Minecraft biome-inspired tones for the world-gen loading animation
+    const TONES_DARK = [
+      [119, 184, 60], // grass
+      [94, 154, 41],  // dark grass / moss
+      [139, 108, 72], // dirt
+      [112, 122, 114], // stone
+      [79, 138, 196], // water
+    ];
+    const TONES_LIGHT = [
+      [76, 130, 29],
+      [62, 107, 24],
+      [126, 92, 54],
+      [105, 115, 107],
+      [48, 108, 168],
+    ];
+
+    /** @type {Array<{ col: number, row: number, dist: number, tone: number, delay: number, phase: number, alpha: number, target: number, shimmerTimer: number }>} */
+    let chunks = [];
+
+    function hash(x, y) {
+      const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return n - Math.floor(n);
+    }
+
+    function pickTone(c, r) {
+      const n = hash(c, r);
+      const n2 = hash(Math.floor(c / 2), Math.floor(r / 2));
+      if (n2 < 0.17) return 4; // small water pockets
+      if (n < 0.42) return 0;  // grass
+      if (n < 0.68) return 1;  // moss
+      if (n < 0.85) return 3;  // stone
+      return 2;                // dirt
+    }
+
+    function initChunks() {
+      chunks = [];
+      centerCol = Math.floor(cols / 2);
+      centerRow = Math.floor(rows / 2);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const dx = c - centerCol;
+          const dy = r - centerRow;
+          // Chebyshev distance generates concentric square rings like Java Edition's world loader
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          const jitter = hash(c + 11, r + 37) * 320;
+          chunks.push({
+            col: c,
+            row: r,
+            dist,
+            tone: pickTone(c, r),
+            delay: dist * 130 + jitter,
+            phase: hash(c * 3, r * 5) * Math.PI * 2,
+            alpha: 0,
+            target: 0.11 + hash(c + 5, r + 9) * 0.09,
+            shimmerTimer: 2200 + hash(c + 23, r + 7) * 5200,
+          });
+        }
+      }
+    }
+
+    function palette() {
+      const light = document.documentElement.dataset.theme === 'light';
+      return {
+        light,
+        tones: light ? TONES_LIGHT : TONES_DARK,
+        grid: light ? 'rgba(21, 28, 20, 0.045)' : 'rgba(237, 242, 237, 0.035)',
+        head: light ? 'rgba(21, 28, 20, 0.2)' : 'rgba(237, 242, 237, 0.22)',
+      };
+    }
+
+    function resize() {
+      const rect = canvas.parentElement?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, Math.round(rect.width));
+      const nextHeight = Math.max(1, Math.round(rect.height));
+      if (nextWidth === width && nextHeight === height) return;
+      width = nextWidth;
+      height = nextHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      cols = Math.ceil(width / CELL);
+      rows = Math.ceil(height / CELL);
+      initChunks();
+      if (reduceMotion) drawStatic();
+    }
+
+    function drawStatic() {
+      const pal = palette();
+      ctx.clearRect(0, 0, width, height);
+      const size = CELL - GAP;
+      for (const ch of chunks) {
+        if (ch.dist > 11) continue;
+        const [r, g, b] = pal.tones[ch.tone];
+        const fade = Math.max(0.25, 1 - ch.dist / 13);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(ch.target * fade).toFixed(4)})`;
+        ctx.fillRect(ch.col * CELL, ch.row * CELL, size, size);
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min(64, now - (lastTick || now));
+      lastTick = now;
+      elapsed += dt;
+
+      const pal = palette();
+      const size = CELL - GAP;
+      ctx.clearRect(0, 0, width, height);
+
+      for (const ch of chunks) {
+        if (elapsed < ch.delay) {
+          // Unloaded square placeholder outline
+          ctx.fillStyle = pal.grid;
+          ctx.fillRect(ch.col * CELL, ch.row * CELL, size, size);
+          continue;
+        }
+
+        const age = elapsed - ch.delay;
+        // Brief bright "just generated" pop (like Java Edition's white loading edge)
+        if (age < 190) {
+          const pop = 1 - age / 190;
+          ctx.fillStyle = pal.head;
+          ctx.globalAlpha = pop * 0.55;
+          ctx.fillRect(ch.col * CELL, ch.row * CELL, size, size);
+          ctx.globalAlpha = 1;
+        }
+
+        ch.shimmerTimer -= dt;
+        if (ch.shimmerTimer <= 0) {
+          ch.shimmerTimer = 2800 + Math.random() * 6500;
+          ch.target = 0.08 + Math.random() * 0.14;
+        }
+
+        ch.alpha += (ch.target - ch.alpha) * Math.min(1, dt / 600);
+        const [r, g, b] = pal.tones[ch.tone];
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${ch.alpha.toFixed(4)})`;
+        ctx.fillRect(ch.col * CELL, ch.row * CELL, size, size);
+      }
+
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && canvas.parentElement
+        ? new ResizeObserver(resize)
+        : null;
+    if (resizeObserver && canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
+
+    const observer = new MutationObserver(() => {
+      if (reduceMotion) drawStatic();
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    if (!reduceMotion) {
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('pagehide', () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+      resizeObserver?.disconnect();
+    });
+  })();
+</script>
+
+<style>
+  .chunk-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: radial-gradient(ellipse 84% 86% at 50% 42%, black 20%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 42%, black 20%, transparent 82%);
+  }
+
+  #chunk-grid-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

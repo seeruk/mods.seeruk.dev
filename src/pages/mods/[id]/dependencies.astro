@@ -1,0 +1,26 @@
+---
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import DependenciesView from '../../../components/project/DependenciesView.astro';
+import { loadManifest } from '../../../lib/manifest.ts';
+import type { ProjectRecord } from '../../../lib/schema.ts';
+
+export function getStaticPaths() {
+  const manifest = loadManifest();
+  return manifest.projects
+    .filter((p) => p.id !== 'scry' && p.id !== 'scry-api')
+    .map((project) => ({
+      params: { id: project.id },
+      props: { project },
+    }));
+}
+
+interface Props {
+  project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectLayout project={project} tab="dependencies">
+  <DependenciesView project={project} />
+</ProjectLayout>

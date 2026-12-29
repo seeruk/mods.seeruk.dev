@@ -48,6 +48,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Upgrade PixelArtIcons
+        env:
+          PIXELARTICONS_LICENSE_KEY: ${{ secrets.PIXELARTICONS_LICENSE_KEY }}
+        run: |
+          if [[ -z "$PIXELARTICONS_LICENSE_KEY" ]]; then
+            echo "::warning::PIXELARTICONS_LICENSE_KEY is not set; using free PixelArtIcons set"
+            exit 0
+          fi
+          npm run icons:upgrade
+
       - name: Sync release metadata
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

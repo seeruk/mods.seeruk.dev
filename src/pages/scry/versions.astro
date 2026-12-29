@@ -1,0 +1,14 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import VersionsView from '../../components/project/VersionsView.astro';
+import { loadManifest } from '../../lib/manifest.ts';
+
+const manifest = loadManifest();
+const scry = manifest.projects.find((p) => p.id === 'scry');
+---
+
+{scry ? (
+  <ProjectLayout project={scry} tab="versions">
+    <VersionsView project={scry} />
+  </ProjectLayout>
+) : null}

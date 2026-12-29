@@ -1,0 +1,90 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { ServiceCard } from '../../components/project/ServiceCard/ServiceCard';
+import { loadManifest } from '../../lib/manifest.ts';
+
+const manifest = loadManifest();
+const scry = manifest.projects.find((p) => p.id === 'scry');
+const latest = scry?.releases[0];
+const formatKeys = [
+  ...new Set(scry?.releases.flatMap((r) => Object.keys(r.formats ?? {})) ?? []),
+].sort();
+
+const composeSnippet = latest
+  ? `services:
+  scry:
+    image: ghcr.io/seeruk/scry:${latest.version}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./config.yml:/etc/scry/config.yml:ro
+      - scry-data:/data
+
+volumes:
+  scry-data:`
+  : undefined;
+---
+
+{scry && latest ? (
+  <ProjectLayout project={scry} tab="service">
+    <div class="service-tab">
+      <ServiceCard
+        client:load
+        release={latest}
+        title={`Scry Service (scryd) ${latest.version}`}
+        subtitle="Run alongside the connector mod to store and serve your live maps."
+        composeSnippet={composeSnippet}
+        formatsLabel="Connector formats"
+      />
+
+      <section class="card compat-card prose">
+        <h2>Connector &amp; service format compatibility</h2>
+        <p>
+          Scry checks these internal format versions on startup rather than matching release
+          numbers. Update the service first, then connectors: a newer service reads older
+          connector formats.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Scry version</th>
+              {formatKeys.map((key) => (
+                <th>{key}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {scry.releases.map((rel) => (
+              <tr>
+                <td><code>{rel.version}</code></td>
+                {formatKeys.map((key) => (
+                  <td><code>{rel.formats?.[key] ?? '—'}</code></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </ProjectLayout>
+) : null}
+
+<style>
+  .service-tab {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .compat-card {
+    padding: var(--space-5);
+    overflow-x: auto;
+  }
+
+  .compat-card h2 {
+    margin-top: 0;
+    border: none;
+    padding-bottom: 0;
+  }
+</style>
