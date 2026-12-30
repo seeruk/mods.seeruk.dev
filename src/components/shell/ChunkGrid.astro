@@ -12,7 +12,17 @@
     // Strictly square Minecraft-style chunk cells
     const CELL = 26;
     const GAP = 2;
+    const INTRO_KEY = 'mods-chunks-intro-played';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let skipIntro = false;
+    try {
+      skipIntro = window.sessionStorage.getItem(INTRO_KEY) === '1';
+      if (!skipIntro) {
+        window.sessionStorage.setItem(INTRO_KEY, '1');
+      }
+    } catch {
+      // Ignore storage failures in restricted browsing contexts
+    }
     let width = 0;
     let height = 0;
     let cols = 0;
@@ -73,9 +83,9 @@
             row: r,
             dist,
             tone: pickTone(c, r),
-            delay: dist * 130 + jitter,
+            delay: skipIntro ? 0 : dist * 130 + jitter,
             phase: hash(c * 3, r * 5) * Math.PI * 2,
-            alpha: 0,
+            alpha: skipIntro ? 0.11 + hash(c + 5, r + 9) * 0.09 : 0,
             target: 0.11 + hash(c + 5, r + 9) * 0.09,
             shimmerTimer: 2200 + hash(c + 23, r + 7) * 5200,
           });
@@ -143,7 +153,7 @@
 
         const age = elapsed - ch.delay;
         // Brief bright "just generated" pop (like Java Edition's white loading edge)
-        if (age < 190) {
+        if (!skipIntro && age < 190) {
           const pop = 1 - age / 190;
           ctx.fillStyle = pal.head;
           ctx.globalAlpha = pop * 0.55;

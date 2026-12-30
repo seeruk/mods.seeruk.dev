@@ -176,6 +176,22 @@ const recentReleases = manifest.projects
     gap: var(--space-4);
   }
 
+  .hero-inner::before {
+    content: '';
+    position: absolute;
+    inset: -2.25rem 50% -2.25rem;
+    transform: translateX(-50%);
+    width: min(760px, 110%);
+    background: radial-gradient(
+      ellipse 56% 58% at 50% 50%,
+      color-mix(in srgb, var(--bg) 82%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 52%, transparent) 55%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: -1;
+  }
+
   .hero-logo {
     width: 76px;
     height: 76px;
@@ -196,8 +212,9 @@ const recentReleases = manifest.projects
     margin: 0;
     font-size: 1.02rem;
     line-height: 1.6;
-    color: color-mix(in srgb, var(--text) 80%, var(--text-muted));
+    color: color-mix(in srgb, var(--text) 90%, var(--text-muted));
     max-width: 58ch;
+    text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 70%, transparent);
   }
 
   .hero-actions {

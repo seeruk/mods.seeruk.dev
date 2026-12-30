@@ -375,13 +375,132 @@
   font-size: 0.74rem;
 }
 
+.summaryScroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sheetBar,
+.sheetBackdrop,
+.mobileBar {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 5.5rem;
+  }
+
+  .sheetBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(8, 6, 4, 0.58);
+    backdrop-filter: blur(4px);
   }
 
   .summaryCol {
-    position: static;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 70;
+    max-height: 86vh;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-lg);
+    gap: 0;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 200ms ease, visibility 200ms ease;
+    pointer-events: none;
+  }
+
+  .summaryColOpen {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .sheetBar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sheetHandle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: 0 auto;
+  }
+
+  .sheetHeaderRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .sheetTitle {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .summaryScroll {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobileBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-header);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .mobileBarMeta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .mobileBarTitle {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .mobileBarSub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .mobileBar :global(.btn) {
+    padding: 0.65rem 1.05rem;
+    font-size: 0.9rem;
   }
 }
 

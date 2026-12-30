@@ -22,6 +22,21 @@ export function DownloadBuilder({ manifest }: Props) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [ready, setReady] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSheetOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sheetOpen]);
 
   useEffect(() => {
     const validIds = new Set(manifest.projects.map((p) => p.id));
@@ -99,6 +114,9 @@ export function DownloadBuilder({ manifest }: Props) {
     [mcVersion, sortedModsParam],
   );
 
+  const totalJars =
+    resolution.selected.length + resolution.autoDeps.length + resolution.modrinth.length;
+
   function toggle(id: string) {
     const next = selectedIds.includes(id)
       ? selectedIds.filter((item) => item !== id)
@@ -137,25 +155,74 @@ export function DownloadBuilder({ manifest }: Props) {
         onClear={() => writeSelection([])}
       />
 
-      <aside className={styles.summaryCol}>
-        <DownloadSummary
-          mcVersion={mcVersion}
-          resolution={resolution}
-          hasSelection={selectedIds.length > 0}
-          shareUrl={shareUrl}
-          verifyLines={verifyLines}
-          onToggle={toggle}
+      {sheetOpen && (
+        <div
+          className={styles.sheetBackdrop}
+          onClick={() => setSheetOpen(false)}
+          aria-hidden="true"
         />
+      )}
 
-        {serviceItems.map((item) => (
-          <ServiceCard
-            key={item.project.id}
-            release={item.release}
-            subtitle={`Run alongside ${item.project.name}.`}
-            compact
+      <aside
+        id="downloads-summary-panel"
+        className={`${styles.summaryCol} ${sheetOpen ? styles.summaryColOpen : ''}`}
+      >
+        <div className={styles.sheetBar}>
+          <span className={styles.sheetHandle} aria-hidden="true" />
+          <div className={styles.sheetHeaderRow}>
+            <span className={styles.sheetTitle}>
+              Your Downloads {totalJars > 0 ? `(${totalJars})` : ''}
+            </span>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setSheetOpen(false)}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.summaryScroll}>
+          <DownloadSummary
+            mcVersion={mcVersion}
+            resolution={resolution}
+            hasSelection={selectedIds.length > 0}
+            shareUrl={shareUrl}
+            verifyLines={verifyLines}
+            onToggle={toggle}
           />
-        ))}
+
+          {serviceItems.map((item) => (
+            <ServiceCard
+              key={item.project.id}
+              release={item.release}
+              subtitle={`Run alongside ${item.project.name}.`}
+              compact
+            />
+          ))}
+        </div>
       </aside>
+
+      <div className={styles.mobileBar}>
+        <div className={styles.mobileBarMeta}>
+          <span className={styles.mobileBarTitle}>
+            {totalJars === 0
+              ? 'No mods selected'
+              : `${totalJars} ${totalJars === 1 ? 'JAR' : 'JARs'} ready`}
+          </span>
+          <span className={styles.mobileBarSub}>Minecraft {mcVersion}</span>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          aria-expanded={sheetOpen}
+          aria-controls="downloads-summary-panel"
+          onClick={() => setSheetOpen(true)}
+        >
+          View downloads
+        </button>
+      </div>
     </div>
   );
 }
