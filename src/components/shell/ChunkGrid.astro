@@ -85,8 +85,8 @@
             tone: pickTone(c, r),
             delay: skipIntro ? 0 : dist * 130 + jitter,
             phase: hash(c * 3, r * 5) * Math.PI * 2,
-            alpha: skipIntro ? 0.11 + hash(c + 5, r + 9) * 0.09 : 0,
-            target: 0.11 + hash(c + 5, r + 9) * 0.09,
+            alpha: skipIntro ? 0.18 + hash(c + 5, r + 9) * 0.14 : 0,
+            target: 0.18 + hash(c + 5, r + 9) * 0.14,
             shimmerTimer: 2200 + hash(c + 23, r + 7) * 5200,
           });
         }
@@ -98,8 +98,8 @@
       return {
         light,
         tones: light ? TONES_LIGHT : TONES_DARK,
-        grid: light ? 'rgba(21, 28, 20, 0.045)' : 'rgba(237, 242, 237, 0.035)',
-        head: light ? 'rgba(21, 28, 20, 0.2)' : 'rgba(237, 242, 237, 0.22)',
+        grid: light ? 'rgba(21, 28, 20, 0.06)' : 'rgba(237, 242, 237, 0.05)',
+        head: light ? 'rgba(21, 28, 20, 0.3)' : 'rgba(237, 242, 237, 0.36)',
       };
     }
 
@@ -156,7 +156,7 @@
         if (!skipIntro && age < 190) {
           const pop = 1 - age / 190;
           ctx.fillStyle = pal.head;
-          ctx.globalAlpha = pop * 0.55;
+          ctx.globalAlpha = pop * 0.68;
           ctx.fillRect(ch.col * CELL, ch.row * CELL, size, size);
           ctx.globalAlpha = 1;
         }
@@ -164,7 +164,7 @@
         ch.shimmerTimer -= dt;
         if (ch.shimmerTimer <= 0) {
           ch.shimmerTimer = 2800 + Math.random() * 6500;
-          ch.target = 0.08 + Math.random() * 0.14;
+          ch.target = 0.14 + Math.random() * 0.22;
         }
 
         ch.alpha += (ch.target - ch.alpha) * Math.min(1, dt / 600);
@@ -210,8 +210,8 @@
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
-    mask-image: radial-gradient(ellipse 84% 86% at 50% 42%, black 20%, transparent 82%);
-    -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 42%, black 20%, transparent 82%);
+    mask-image: radial-gradient(ellipse 88% 90% at 50% 42%, black 28%, transparent 88%);
+    -webkit-mask-image: radial-gradient(ellipse 88% 90% at 50% 42%, black 28%, transparent 88%);
   }
 
   #chunk-grid-canvas {

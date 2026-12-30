@@ -1,3 +1,4 @@
+import { Search } from 'pixelarticons/react/Search.js';
 import { categoryLabel } from '../../../lib/format.ts';
 import { Dropdown } from '../../ui/Dropdown/Dropdown.tsx';
 import styles from './CatalogExplorer.module.css';
@@ -35,18 +36,12 @@ export function CatalogFilters({
     <div className={styles.controls}>
       <div className={styles.searchRow}>
         <label className={styles.searchBox}>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+          <Search
+            width={24}
+            height={24}
+            shapeRendering="crispEdges"
             aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
+          />
           <input
             type="search"
             placeholder="Search mods, features, categories..."

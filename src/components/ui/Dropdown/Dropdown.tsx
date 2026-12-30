@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Check } from 'pixelarticons/react/Check.js';
+import { ChevronDown } from 'pixelarticons/react/ChevronDown.js';
 import styles from './Dropdown.module.css';
 
 export interface DropdownOption {
@@ -145,20 +147,13 @@ export function Dropdown({
         onKeyDown={onTriggerKeyDown}
       >
         <span className={styles.label}>{selected?.label ?? value}</span>
-        <svg
+        <ChevronDown
           className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          width={24}
+          height={24}
+          shapeRendering="crispEdges"
           aria-hidden="true"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </button>
 
       {open && (
@@ -188,19 +183,12 @@ export function Dropdown({
               >
                 <span>{opt.label}</span>
                 {isSelected && (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                  <Check
+                    width={24}
+                    height={24}
+                    shapeRendering="crispEdges"
                     aria-hidden="true"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
+                  />
                 )}
               </li>
             );
