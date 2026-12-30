@@ -68,6 +68,9 @@
   min-width: 100%;
   width: max-content;
   max-width: min(300px, calc(100vw - 2rem));
+  max-height: min(320px, 50dvh);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 0;
   padding: 4px;
   list-style: none;
