@@ -17,7 +17,7 @@ export function loadIcon(name: string, fallback = 'box'): string {
     .trim();
 }
 
-export function buildFaviconDataUrl(symbolInner: string, colour = '#c26a3d'): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 20 20"><g fill="${colour}">${symbolInner}</g></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+export function buildFaviconSvg(symbolInner: string, colour = '#c26a3d', size?: number): string {
+  const sizeAttrs = size ? ` width="${size}" height="${size}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 20 20"${sizeAttrs} shape-rendering="crispEdges"><g fill="${colour}">${symbolInner}</g></svg>`;
 }

@@ -9,7 +9,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import { SelectionTray } from '../components/shell/SelectionTray';
 import { HeaderNavBadge } from '../components/shell/HeaderNavBadge';
-import { buildFaviconDataUrl, loadIcon } from '../lib/icons.ts';
+import { loadIcon } from '../lib/icons.ts';
 
 interface Props {
   title: string;
@@ -29,7 +29,6 @@ const {
 const fullTitle = title === "Seer's Mod Bundle" ? title : `${title} · Seer's Mod Bundle`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://mods.seeruk.dev');
 const brandIcon = loadIcon('santa-sack', 'backpack');
-const faviconHref = buildFaviconDataUrl(brandIcon);
 const githubIcon = loadIcon('github');
 const sunIcon = loadIcon('sun');
 const moonIcon = loadIcon('moon');
@@ -55,7 +54,8 @@ const closeIcon = loadIcon('close');
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <script is:inline>
       (() => {
         const stored = localStorage.getItem('mods-theme');
