@@ -96,26 +96,32 @@ const recentReleases = manifest.projects
       <h2 class="eyebrow">Core design philosophies</h2>
       <div class="pillars">
         <article class="card pillar">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" set:html={leafIcon} />
+          <div class="pillar-head">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" set:html={leafIcon} />
+            </div>
+            <h3>Vanilla-friendly</h3>
           </div>
-          <h3>Vanilla-friendly</h3>
           <p>Small additions that feel like they belong.</p>
         </article>
 
         <article class="card pillar">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" set:html={serverIcon} />
+          <div class="pillar-head">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" set:html={serverIcon} />
+            </div>
+            <h3>Server-first, client optional</h3>
           </div>
-          <h3>Server-first, client optional</h3>
           <p>Vanilla clients can always join.</p>
         </article>
 
         <article class="card pillar">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" set:html={shieldIcon} />
+          <div class="pillar-head">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" set:html={shieldIcon} />
+            </div>
+            <h3>Open and verifiable</h3>
           </div>
-          <h3>Open and verifiable</h3>
           <p>Attestable, immutable releases, with checksums.</p>
         </article>
       </div>
@@ -330,19 +336,25 @@ const recentReleases = manifest.projects
     padding: var(--space-5);
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: 0.65rem;
+  }
+
+  .pillar-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
   }
 
   .pillar-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg-elevated);
     color: var(--accent);
     display: grid;
     place-items: center;
-    margin-bottom: var(--space-1);
+    flex-shrink: 0;
   }
 
   .pillar h3 {
